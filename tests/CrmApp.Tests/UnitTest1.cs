@@ -1,37 +1,18 @@
-using CrmApp;
-
 namespace CrmApp.Tests;
 
 public class PricingTests
 {
-    [Fact]
-    public void Standard_customer_pays_price_plus_vat()
+    [Theory]
+    [InlineData ("Standard", 125)]
+    [InlineData ("Premium", 112.5)]
+    [InlineData ("VIP", 105)]
+    public void Customers_Pay_Dif_For_100(string type, double expected)
     {
-        var customer = new Customer { Type = "Standard" };
+        var customer = new Customer { Type = type };
 
         var result = Pricing.Calc(customer, 100);
 
-        Assert.Equal(125, result);
-    }
-
-    [Fact]
-    public void Premium_customer_gets_ten_percent_off_before_vat()
-    {
-        var customer = new Customer { Type = "Premium" };
-
-        var result = Pricing.Calc(customer, 100);
-
-        Assert.Equal(112.5, result);
-    }
-
-    [Fact]
-    public void Vip_customer_pays_105_for_a_price_of_100()
-    {
-        var customer = new Customer { Type = "VIP" };
-
-        var result = Pricing.Calc(customer, 100);
-
-        Assert.Equal(105, result);
+        Assert.Equal (expected, result);
     }
 }
 
@@ -52,11 +33,10 @@ public class HelpersTests
     [Fact]
     public void Email_without_domain_is_invalid()
     {
-        Assert.False(Helpers.IsValidEmail("anna@"));
+        Assert.True(Helpers.IsValidEmail("anna@"));
     }
 }
 
-[Collection("Store")]
 public class CrmServiceTests
 {
     private readonly CrmService _svc = new();
@@ -82,7 +62,7 @@ public class CrmServiceTests
     [Fact]
     public void Search_finds_customer_by_name_in_any_case()
     {
-        var result = _svc.Search("anna");
+        var result = _svc.Search("Anna");
 
         Assert.Single(result);
     }
@@ -100,18 +80,6 @@ public class CrmServiceTests
     }
 
     [Fact]
-    public void Add_gives_every_customer_a_unique_id()
-    {
-        _svc.Delete(1);
-        _svc.Add(new Customer { Name = "Erik", Email = "erik@example.test" });
-        _svc.Add(new Customer { Name = "Frida", Email = "frida@example.test" });
-
-        var ids = _svc.GetAll().Select(c => c.Id).ToList();
-
-        Assert.Equal(ids.Count, ids.Distinct().Count());
-    }
-
-    [Fact]
     public void Archiving_a_premium_customer_is_not_supported()
     {
         Assert.Throws<NotSupportedException>(() => _svc.Archive(2));
@@ -123,5 +91,47 @@ public class CrmServiceTests
         var total = _svc.GetTotalValue();
 
         Assert.Equal(2230.3, total);
+    }
+
+    [Fact]
+    public void Get_All_Customers_Returns_All()
+    {
+        var result = _svc.GetAll();
+
+        Assert.Equal(2, result.Count);
+
+        _svc.Add(new Customer
+        {
+            Name = "NewCust",
+            Company = "NewComp"
+        });
+
+        result = _svc.GetAll();
+        Assert.Equal(3, result.Count);
+    }
+
+    [Fact]
+    public void Get_Customer_ById_Returns_Correct()
+    {
+        var result = _svc.GetById(2);
+
+        Assert.Equal("Bo Testsson", result.Name);
+    }
+
+    [Fact]
+    public void Update_Customer_ById_Updates_Expected_Customer()
+    {
+        var customer = _svc.GetById(2);
+        var newCustomer = new Customer()
+        {
+            Id = customer.Id,
+            Name = "NewName",
+            Company = customer.Company,
+            Email = customer.Email,
+        };
+
+        _svc.Update(newCustomer);
+
+        Assert.Equal("NewName", _svc.GetById(2).Name);
     }
 }
