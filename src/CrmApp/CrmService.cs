@@ -1,7 +1,6 @@
-using CrmApp.Components.Pages;
+using CrmApp.Data.Factory;
 using CrmApp.Data.Models;
 using CrmApp.Data.Models.Customers;
-using System.Xml.Linq;
 
 namespace CrmApp;
 
@@ -35,41 +34,7 @@ public class CrmService : ICrmService
             throw new InvalidOperationException("E-post finns redan");
 
         var id = Store.Customers.LastOrDefault()?.Id+1 ?? 1;
-        ICustomer customer;
-
-        if (type == CustomerType.Premium)
-        {
-            customer = new PremiumCustomer(id)
-            {
-                Name = name,
-                Email = email,
-                Company = company,
-                Status = CustomerStatus.Lead,
-                DealValue = dealValue
-            };
-        }
-        else if (type == CustomerType.Vip)
-        {
-            customer = new VipCustomer(id)
-            {
-                Name = name,
-                Email = email,
-                Company = company,
-                Status = CustomerStatus.Lead,
-                DealValue = dealValue
-            };
-        }
-        else
-        {
-            customer = new StandardCustomer(id)
-            {
-                Name = name,
-                Email = email,
-                Company = company,
-                Status = CustomerStatus.Lead,
-                DealValue = dealValue
-            };
-        }
+        ICustomer customer = CustomerFactory.Create(id, type, name, email, company, status, dealValue);
 
         Store.Customers.Add(customer);
     }
