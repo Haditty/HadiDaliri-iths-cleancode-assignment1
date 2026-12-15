@@ -1,40 +1,80 @@
+using CrmApp.Components.Pages;
 using CrmApp.Data.Models;
+using CrmApp.Data.Models.Customers;
+using System.Xml.Linq;
 
 namespace CrmApp;
 
 public interface ICrmService
 {
-    List<Customer> GetAll();
-    Customer? GetById(int id);
-    void Add(Customer c);
-    void Update(Customer c);
+    List<ICustomer> GetAll();
+    ICustomer? GetById(int id);
+    void AddCustomer(string name, string email, string company, CustomerType type, CustomerStatus status, double dealValue);
+    void Update(ICustomer c);
     void Delete(int id);
     void Archive(int id);
-    List<Customer> Search(string q);
+    List<ICustomer> Search(string q);
     List<Note> GetNotes();
-    void AddNote(Note n);
+    void AddNote(int customerId, string text, DateTime due);
     void DeleteNote(int id);
     double GetTotalValue();
-    void SendWelcomeMail(Customer c);
+    void SendWelcomeMail(string email, string name);
     string Stats();
     string ExportCsv();
 }
 
 public class CrmService : ICrmService
 {
-    public List<Customer> GetAll() => Store.Customers;
+    public List<ICustomer> GetAll() => Store.Customers;
 
-    public Customer? GetById(int id) => Store.Customers.FirstOrDefault(c => c.Id == id);
+    public ICustomer? GetById(int id) => Store.Customers.FirstOrDefault(c => c.Id == id);
 
-    public void Add(Customer c)
+    public void AddCustomer(string name, string email, string company, CustomerType type, CustomerStatus status, double dealValue)
     {
-        if (Store.Customers.Any(x => x.Email == c.Email))
+        if (Store.Customers.Any(x => x.Email == email))
             throw new InvalidOperationException("E-post finns redan");
-        c.Id = Store.Customers.Count + 1;
-        Store.Customers.Add(c);
+
+        var id = Store.Customers.LastOrDefault()?.Id+1 ?? 1;
+        ICustomer customer;
+
+        if (type == CustomerType.Premium)
+        {
+            customer = new PremiumCustomer(id)
+            {
+                Name = name,
+                Email = email,
+                Company = company,
+                Status = CustomerStatus.Lead,
+                DealValue = dealValue
+            };
+        }
+        else if (type == CustomerType.Vip)
+        {
+            customer = new VipCustomer(id)
+            {
+                Name = name,
+                Email = email,
+                Company = company,
+                Status = CustomerStatus.Lead,
+                DealValue = dealValue
+            };
+        }
+        else
+        {
+            customer = new StandardCustomer(id)
+            {
+                Name = name,
+                Email = email,
+                Company = company,
+                Status = CustomerStatus.Lead,
+                DealValue = dealValue
+            };
+        }
+
+        Store.Customers.Add(customer);
     }
 
-    public void Update(Customer c)
+    public void Update(ICustomer c)
     {
         var old = GetById(c.Id);
         if (old == null) return;
@@ -58,7 +98,7 @@ public class CrmService : ICrmService
         GetById(id)?.Archive();
     }
 
-    public List<Customer> Search(string q)
+    public List<ICustomer> Search(string q)
     {
         return Store.Customers
             .Where(c => c.Name.Contains(q) || c.Company.ToLower().Contains(q.ToLower()))
@@ -67,10 +107,14 @@ public class CrmService : ICrmService
 
     public List<Note> GetNotes() => Store.Notes;
 
-    public void AddNote(Note n)
+    public void AddNote(int customerId, string text, DateTime due)
     {
-        n.Id = Store.Notes.Count + 1;
-        Store.Notes.Add(n);
+        var id = Store.Notes.LastOrDefault()?.Id+1 ?? 1;
+        Store.Notes.Add( new Note (id, customerId)
+        {
+            Text = text,
+            Due = due
+        });
     }
 
     public void DeleteNote(int id)
@@ -80,9 +124,9 @@ public class CrmService : ICrmService
 
     public double GetTotalValue() => Store.Customers.Sum(c => c.DealValue);
 
-    public void SendWelcomeMail(Customer c)
+    public void SendWelcomeMail(string email, string name)
     {
-        Console.WriteLine("Skickar mejl till " + c.Email + ": Välkommen " + c.Name);
+        Console.WriteLine("Skickar mejl till " + email + ": Välkommen " + name);
     }
 
     public string Stats()

@@ -1,4 +1,4 @@
-using CrmApp.Data.Models;
+using CrmApp.Data.Models.Customers;
 
 namespace CrmApp;
 
@@ -16,7 +16,7 @@ public static class Helpers
 
     // public static string Money2(double v) { return v.ToString("N2") + " SEK"; }
 
-    public static string Fmt(Customer x)
+    public static string Fmt(CustomerBase x)
     {
         string r = x.Name + " (" + x.Company + ")";
         if (x.Type == CustomerType.Vip) r = "** " + r;
@@ -35,7 +35,7 @@ public static class Helpers
 
 public static class Pricing
 {
-    public static double Calc(Customer c, double price)
+    public static double Calc(ICustomer c, double price)
     {
         double result;
         if (c.Type == CustomerType.Standard)
