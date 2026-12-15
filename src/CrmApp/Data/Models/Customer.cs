@@ -25,7 +25,7 @@ public class Customer
     public CustomerStatus Status { get; set; } = CustomerStatus.Lead;
     public double DealValue { get; set; }
 
-    public virtual void Archive()
+    public void Archive()
     {
         Status = CustomerStatus.Archived;
     }

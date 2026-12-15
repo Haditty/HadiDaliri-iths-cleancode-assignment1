@@ -153,21 +153,17 @@
                 {
                     if (Helpers.IsValidEmail(email))
                     {
-                        try
+                        Customer tmp = new Customer
                         {
-                            Customer tmp;
-                            if (type == CustomerType.Premium) tmp = new PremiumCustomer();
-                            else tmp = new Customer();
-                            tmp.Name = name;
-                            tmp.Email = email;
-                            tmp.Company = company;
-                            tmp.Type = type;
-                            tmp.Status = CustomerStatus.Lead;
-                            tmp.DealValue = dealValue;
-                            svc.Add(tmp);
-                            svc.SendWelcomeMail(tmp);
-                        }
-                        catch { }
+                            Name = name,
+                            Email = email,
+                            Company = company,
+                            Type = type,
+                            Status = CustomerStatus.Lead,
+                            DealValue = dealValue
+                        };
+                        svc.Add(tmp);
+                        svc.SendWelcomeMail(tmp);
                         msg = "Sparat!";
                         name = ""; email = ""; company = ""; dealValue = 0;
                         stats = svc.Stats();
