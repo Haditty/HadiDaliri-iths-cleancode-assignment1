@@ -1,6 +1,7 @@
+using CrmApp.Data.Interfaces;
 using CrmApp.Data.Models.Customers;
 
-namespace CrmApp;
+namespace CrmApp.Utils;
 
 public static class Helpers
 {

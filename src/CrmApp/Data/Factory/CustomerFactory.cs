@@ -1,3 +1,4 @@
+using CrmApp.Data.Interfaces;
 using CrmApp.Data.Models.Customers;
 
 namespace CrmApp.Data.Factory

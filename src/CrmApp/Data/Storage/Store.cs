@@ -1,7 +1,8 @@
+using CrmApp.Data.Interfaces;
 using CrmApp.Data.Models;
 using CrmApp.Data.Models.Customers;
 
-namespace CrmApp;
+namespace CrmApp.Data.Storage;
 
 public static class Store
 {

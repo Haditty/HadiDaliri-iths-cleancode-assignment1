@@ -1,5 +1,8 @@
 @page "/notes"
+@using CrmApp.Core.Interfaces
+@using CrmApp.Core.Services
 @using CrmApp.Data.Models
+@using CrmApp.Data.Storage
 @rendermode InteractiveServer
 
 <PageTitle>Anteckningar</PageTitle>
@@ -23,7 +26,7 @@
 <h2>Ny anteckning</h2>
 <div>
     <select @bind="customerId">
-        @foreach (var c in svc.GetAll())
+        @foreach (var c in _customerService.GetAll())
         {
             <option value="@c.Id">@c.Name</option>
         }
@@ -34,7 +37,8 @@
 </div>
 
 @code {
-    private ICrmService svc = new CrmService();
+    private readonly INoteService _noteService = new NoteService();
+    private readonly ICustomerService _customerService = new CustomerService();
     private List<Note> notes = new();
     private int customerId = 1;
     private string text = "";
@@ -42,19 +46,19 @@
 
     protected override void OnInitialized()
     {
-        notes = svc.GetNotes();
+        notes = _noteService.GetAll();
     }
 
     private void Add()
     {
-        svc.AddNote(customerId, text, due);
+        _noteService.Add(customerId, text, due);
         text = "";
-        notes = svc.GetNotes();
+        notes = _noteService.GetAll();
     }
 
     private void Remove(int id)
     {
-        svc.DeleteNote(id);
-        notes = svc.GetNotes();
+        _noteService.Delete(id);
+        notes = _noteService.GetAll();
     }
 }

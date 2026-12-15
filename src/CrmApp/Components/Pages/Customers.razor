@@ -1,7 +1,10 @@
 @page "/"
 @page "/customers"
-@using CrmApp.Data.Models
+@using CrmApp.Core.Interfaces
+@using CrmApp.Core.Services
+@using CrmApp.Data.Interfaces
 @using CrmApp.Data.Models.Customers
+@using CrmApp.Utils
 @rendermode InteractiveServer
 
 <PageTitle>Kunder</PageTitle>
@@ -65,7 +68,8 @@
 <pre>@stats</pre>
 
 @code {
-    private ICrmService svc = new CrmService();
+    private readonly ICrmService _crmService = new CrmService();
+    private readonly ICustomerService _customerService = new CustomerService();
     private List<ICustomer> all = new();
     private List<ICustomer> pageItems = new();
     private string search = "";
@@ -85,9 +89,9 @@
 
     private void Load()
     {
-        all = svc.GetAll();
-        total = svc.GetTotalValue();
-        stats = svc.Stats();
+        all = _customerService.GetAll();
+        total = _crmService.GetTotalValue();
+        stats = _crmService.Stats();
         Paginate();
     }
 
@@ -98,7 +102,7 @@
 
     private void DoSearch()
     {
-        all = svc.Search(search);
+        all = _customerService.Search(search);
         page = 0;
         Paginate();
     }
@@ -133,13 +137,13 @@
 
     private void Archive(int id)
     {
-        svc.Archive(id);
+        _customerService.Archive(id);
         Load();
     }
 
     private void Remove(int id)
     {
-        svc.Delete(id);
+        _customerService.Delete(id);
         Load();
     }
 
@@ -154,11 +158,11 @@
                 {
                     if (Helpers.IsValidEmail(email))
                     {
-                        svc.AddCustomer(name, email, company, type, CustomerStatus.Lead, dealValue);
-                        svc.SendWelcomeMail(email, name);
+                        _customerService.Add(name, email, company, type, CustomerStatus.Lead, dealValue);
+                        _crmService.SendWelcomeMail(email, name);
                         msg = "Sparat!";
                         name = ""; email = ""; company = ""; dealValue = 0;
-                        stats = svc.Stats();
+                        stats = _crmService.Stats();
                         Load();
                     }
                     else { msg = "Ogiltig e-post"; }

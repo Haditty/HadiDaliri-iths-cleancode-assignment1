@@ -8,11 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Core\Interfaces\" />
-    <Folder Include="Core\Services\" />
-    <Folder Include="Data\Interfaces\" />
     <Folder Include="Data\Repos\" />
-    <Folder Include="Utils\" />
   </ItemGroup>
 
 </Project>
