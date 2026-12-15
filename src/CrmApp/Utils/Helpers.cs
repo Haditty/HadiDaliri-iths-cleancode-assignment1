@@ -1,4 +1,3 @@
-using CrmApp.Data.Interfaces;
 using CrmApp.Data.Models.Customers;
 
 namespace CrmApp.Utils;
@@ -31,30 +30,5 @@ public static class Helpers
         if (t == 1) return a * 1.25;
         if (t == 2) return a * 1.125;
         return a * 1.05;
-    }
-}
-
-public static class Pricing
-{
-    public static double Calc(ICustomer c, double price)
-    {
-        double result;
-        if (c.Type == CustomerType.Standard)
-        {
-            result = price * 1.25;
-        }
-        else if (c.Type == CustomerType.Premium)
-        {
-            result = (price - price * 0.1) * 1.25;
-        }
-        else if (c.Type == CustomerType.Vip)
-        {
-            result = price * 1.25 - price * 0.2;
-        }
-        else
-        {
-            result = price * 1.25;
-        }
-        return result;
     }
 }
