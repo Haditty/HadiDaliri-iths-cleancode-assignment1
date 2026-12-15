@@ -1,5 +1,6 @@
 @page "/"
 @page "/customers"
+@using CrmApp.Data.Models
 @rendermode InteractiveServer
 
 <PageTitle>Kunder</PageTitle>
@@ -71,7 +72,8 @@
     private int page = 0;
     private double total;
     private string msg = "";
-    private string name = "", email = "", company = "", type = "Standard";
+    private string name = "", email = "", company = ""; /* type = "Standard"; */
+    private CustomerType type = CustomerType.Standard;
     private double dealValue;
     private string stats = "";
 
@@ -154,13 +156,13 @@
                         try
                         {
                             Customer tmp;
-                            if (type == "Premium") tmp = new PremiumCustomer();
+                            if (type == CustomerType.Premium) tmp = new PremiumCustomer();
                             else tmp = new Customer();
                             tmp.Name = name;
                             tmp.Email = email;
                             tmp.Company = company;
                             tmp.Type = type;
-                            tmp.Status = "Lead";
+                            tmp.Status = CustomerStatus.Lead;
                             tmp.DealValue = dealValue;
                             svc.Add(tmp);
                             svc.SendWelcomeMail(tmp);

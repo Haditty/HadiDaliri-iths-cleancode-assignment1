@@ -1,3 +1,5 @@
+using CrmApp.Data.Models;
+
 namespace CrmApp;
 
 public interface ICrmService
@@ -89,9 +91,9 @@ public class CrmService : ICrmService
         double sa = 0, sb = 0, sd = 0;
         foreach (var x in Store.Customers)
         {
-            if (x.Status == "Active") { a++; sa += x.DealValue; }
-            else if (x.Status == "Lead") { b++; sb += x.DealValue; }
-            else if (x.Status == "Lost") { d++; sd += x.DealValue; }
+            if (x.Status == CustomerStatus.Active) { a++; sa += x.DealValue; }
+            else if (x.Status == CustomerStatus.Lead) { b++; sb += x.DealValue; }
+            else if (x.Status == CustomerStatus.Lost) { d++; sd += x.DealValue; }
         }
         string r = "";
         if (a > 0) r += "Active: " + a + " st, snitt " + sa / a + "\n";

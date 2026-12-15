@@ -1,3 +1,5 @@
+using CrmApp.Data.Models;
+
 namespace CrmApp;
 
 public static class Helpers
@@ -17,8 +19,8 @@ public static class Helpers
     public static string Fmt(Customer x)
     {
         string r = x.Name + " (" + x.Company + ")";
-        if (x.Type == "VIP") r = "** " + r;
-        if (x.Type == "Premium") r = "* " + r;
+        if (x.Type == CustomerType.Vip) r = "** " + r;
+        if (x.Type == CustomerType.Premium) r = "* " + r;
         return r;
     }
 
@@ -36,15 +38,15 @@ public static class Pricing
     public static double Calc(Customer c, double price)
     {
         double result;
-        if (c.Type == "Standard")
+        if (c.Type == CustomerType.Standard)
         {
             result = price * 1.25;
         }
-        else if (c.Type == "Premium")
+        else if (c.Type == CustomerType.Premium)
         {
             result = (price - price * 0.1) * 1.25;
         }
-        else if (c.Type == "VIP")
+        else if (c.Type == CustomerType.Vip)
         {
             result = price * 1.25 - price * 0.2;
         }
