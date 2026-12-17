@@ -51,7 +51,7 @@
 
     private void Add()
     {
-        _noteService.Add(customerId, text, due);
+        _noteService.Add(customerId, due, text);
         text = "";
         notes = _noteService.GetAll();
     }

@@ -7,7 +7,7 @@ namespace CrmApp.Core.Interfaces
     {
         List<ICustomer> GetAll();
         ICustomer? GetById(int id);
-        void Add(string name, string email, string company, CustomerType type, CustomerStatus status, double dealValue);
+        void Add(string name, string email, string company = "", CustomerType type = CustomerType.Standard, CustomerStatus status = CustomerStatus.Lead, double dealValue = 0);
         void Update(ICustomer c);
         void Delete(int id);
         void Archive(int id);

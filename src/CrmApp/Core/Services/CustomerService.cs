@@ -12,7 +12,7 @@ namespace CrmApp.Core.Services
 
         public ICustomer? GetById(int id) => Store.Customers.FirstOrDefault(c => c.Id == id);
 
-        public void Add(string name, string email, string company, CustomerType type, CustomerStatus status, double dealValue)
+        public void Add(string name, string email, string company = "", CustomerType type = CustomerType.Standard, CustomerStatus status = CustomerStatus.Lead, double dealValue = 0)
         {
             if (Store.Customers.Any(x => x.Email == email))
                 throw new InvalidOperationException("E-post finns redan");

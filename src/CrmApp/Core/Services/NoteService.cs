@@ -8,7 +8,7 @@ namespace CrmApp.Core.Services
     {
         public List<Note> GetAll() => Store.Notes;
 
-        public void Add(int customerId, string text, DateTime due)
+        public void Add(int customerId, DateTime due, string text = "")
         {
             var id = Store.Notes.LastOrDefault()?.Id + 1 ?? 1;
             Store.Notes.Add(new Note(id, customerId)
