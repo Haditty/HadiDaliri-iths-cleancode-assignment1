@@ -6,7 +6,8 @@ public enum CustomerType
 {
     Standard,
     Premium,
-    Vip
+    Vip,
+    Pro
 }
 
 public enum CustomerStatus

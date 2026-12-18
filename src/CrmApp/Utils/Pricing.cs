@@ -20,6 +20,10 @@ public static class Pricing
         {
             result = price * 1.25 - price * 0.2;
         }
+        else if (c.Type == CustomerType.Pro)
+        {
+            result = (price - price * 0.05) * 1.25;
+        }
         else
         {
             result = price * 1.25;

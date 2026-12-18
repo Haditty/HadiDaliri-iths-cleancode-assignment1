@@ -25,6 +25,14 @@ namespace CrmApp.Data.Factory
                     Status = CustomerStatus.Lead,
                     DealValue = dealValue
                 },
+                CustomerType.Pro => new ProCustomer(id)
+                {
+                    Name = name,
+                    Email = email,
+                    Company = company,
+                    Status = CustomerStatus.Lead,
+                    DealValue = dealValue
+                },
                 _ => new StandardCustomer(id)
                 {
                     Name = name,
