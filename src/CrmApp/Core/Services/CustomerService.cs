@@ -3,6 +3,7 @@ using CrmApp.Data.Factory;
 using CrmApp.Data.Interfaces;
 using CrmApp.Data.Models.Customers;
 using CrmApp.Data.Storage;
+using CrmApp.Utils;
 
 namespace CrmApp.Core.Services
 {
@@ -25,18 +26,22 @@ namespace CrmApp.Core.Services
             Store.Customers.Add(customer);
         }
 
-        public void Update(ICustomer c)
+        public void Update(ICustomer customer)
         {
-            var old = GetById(c.Id);
-            if (old == null) return;
-            if (c.Email.Contains("@") == false)
+            if (!Helpers.IsValidEmail(customer.Email))
                 throw new InvalidOperationException("Ogiltig e-post");
-            if (c.Name == "")
+
+            if (customer.Name == "")
                 throw new InvalidOperationException("Namn saknas");
-            old.Name = c.Name;
-            old.Email = c.Email;
-            old.Company = c.Company;
-            old.DealValue = c.DealValue;
+
+            var existingCustomer = GetById(customer.Id);
+            if (existingCustomer == null)
+                return;
+
+            existingCustomer.Name = customer.Name;
+            existingCustomer.Email = customer.Email;
+            existingCustomer.Company = customer.Company;
+            existingCustomer.DealValue = customer.DealValue;
         }
 
         public void Delete(int id)
