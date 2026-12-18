@@ -15,6 +15,7 @@ public class PricingTests
     [InlineData (CustomerType.Standard, 125)]
     [InlineData (CustomerType.Premium, 112.5)]
     [InlineData (CustomerType.Vip, 105)]
+    [InlineData (CustomerType.Pro, 118.75)]
     public void Customers_Pay_Dif_For_100(CustomerType type, double expected)
     {
         ICustomer customer = CustomerFactory.Create(1, type, "Name", "Email", "Company", CustomerStatus.Lead, 123);
