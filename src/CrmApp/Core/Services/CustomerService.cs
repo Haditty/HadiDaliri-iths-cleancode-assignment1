@@ -8,9 +8,11 @@ namespace CrmApp.Core.Services
 {
     public class CustomerService : ICustomerService
     {
-        public List<ICustomer> GetAll() => Store.Customers;
+        public List<ICustomer> GetAll() =>
+            Store.Customers;
 
-        public ICustomer? GetById(int id) => Store.Customers.FirstOrDefault(c => c.Id == id);
+        public ICustomer? GetById(int id) =>
+            Store.Customers.FirstOrDefault(c => c.Id == id);
 
         public void Add(string name, string email, string company = "", CustomerType type = CustomerType.Standard, CustomerStatus status = CustomerStatus.Lead, double dealValue = 0)
         {
@@ -47,11 +49,9 @@ namespace CrmApp.Core.Services
             GetById(id)?.Archive();
         }
 
-        public List<ICustomer> Search(string q)
-        {
-            return Store.Customers
-                .Where(c => c.Name.Contains(q) || c.Company.ToLower().Contains(q.ToLower()))
+        public List<ICustomer> Search(string q) =>
+            Store.Customers
+                .Where(c => c.Name.ToLower().Contains(q.ToLower()) || c.Company.ToLower().Contains(q.ToLower()))
                 .ToList();
-        }
     }
 }
