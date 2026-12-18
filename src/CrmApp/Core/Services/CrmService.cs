@@ -6,36 +6,66 @@ namespace CrmApp.Core.Services;
 
 public class CrmService : ICrmService
 {
-    public double GetTotalValue() => Store.Customers.Sum(c => c.DealValue);
+    public double GetTotalValue() =>
+        Store.Customers.Sum(c => c.DealValue);
 
     public void SendWelcomeMail(string email, string name)
     {
-        Console.WriteLine("Skickar mejl till " + email + ": Välkommen " + name);
+        Console.WriteLine($"Skickar mejl till { email } : Välkommen {name}");
     }
 
     public string Stats()
     {
-        int a = 0, b = 0, d = 0;
-        double sa = 0, sb = 0, sd = 0;
-        foreach (var x in Store.Customers)
+        int activeCustomers = 0, leadCustomers = 0, lostCustomers = 0;
+        double activeCustomerValues = 0, leadCustomerValues = 0, lostCustomerValues = 0;
+        string stats = string.Empty;
+
+        foreach (var customer in Store.Customers)
         {
-            if (x.Status == CustomerStatus.Active) { a++; sa += x.DealValue; }
-            else if (x.Status == CustomerStatus.Lead) { b++; sb += x.DealValue; }
-            else if (x.Status == CustomerStatus.Lost) { d++; sd += x.DealValue; }
+            if (customer.Status == CustomerStatus.Active)
+            {
+                activeCustomers++;
+                activeCustomerValues += customer.DealValue;
+            }
+            else if (customer.Status == CustomerStatus.Lead)
+            {
+                leadCustomers++;
+                leadCustomerValues += customer.DealValue;
+            }
+            else if (customer.Status == CustomerStatus.Lost)
+            {
+                lostCustomers++;
+                lostCustomerValues += customer.DealValue;
+            }
         }
-        string r = "";
-        if (a > 0) r += "Active: " + a + " st, snitt " + sa / a + "\n";
-        if (b > 0) r += "Lead: " + b + " st, snitt " + sb / b + "\n";
-        if (d > 0) r += "Lost: " + d + " st, snitt " + sd / d + "\n";
-        Console.WriteLine(r);
-        return r;
+
+
+        if (activeCustomers > 0)
+        {
+            var activeCustomersStat = $"Active: {activeCustomers} st, snitt {activeCustomerValues / activeCustomers}\n";
+            stats = string.Concat(stats, activeCustomersStat);
+        }
+        if (leadCustomers > 0)
+        {
+            var leadCustomersStat = $"Active: {leadCustomers} st, snitt {leadCustomerValues / leadCustomers}\n";
+            stats = string.Concat(stats, leadCustomersStat);
+        }
+        if (lostCustomers > 0)
+        {
+            var lostCustomersStat = $"Active: {lostCustomers} st, snitt {lostCustomerValues / lostCustomers}\n";
+            stats = string.Concat(stats, lostCustomersStat);
+        }
+
+        Console.WriteLine(stats);
+        return stats;
     }
 
     public string ExportCsv()
     {
-        var s = "id;namn;epost\n";
-        foreach (var c in Store.Customers)
-            s += c.Id + ";" + c.Name + ";" + c.Email + "\n";
-        return s;
+        var result = "id;namn;epost\n";
+        foreach (var customer in Store.Customers)
+            result += $"{customer.Id};{customer.Name};{customer.Email}\n";
+
+        return result;
     }
 }
