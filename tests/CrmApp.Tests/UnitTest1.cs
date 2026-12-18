@@ -20,7 +20,7 @@ public class PricingTests
     {
         ICustomer customer = CustomerFactory.Create(1, type, "Name", "Email", "Company", CustomerStatus.Lead, 123);
 
-        var result = Pricing.Calc(customer, 100);
+        var result = Pricing.Calc(customer.Type, 100);
 
         Assert.Equal (expected, result);
     }
