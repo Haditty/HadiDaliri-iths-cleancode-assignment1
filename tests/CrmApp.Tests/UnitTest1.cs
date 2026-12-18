@@ -27,32 +27,30 @@ public class PricingTests
 
 public class HelpersTests
 {
+    [Theory]
+    [InlineData ("@")]
+    [InlineData ("anna@")]
+    [InlineData ("anna@gmail")]
+    [InlineData ("anna@gmail.")]
+    public void EmailValidation_InvalidInputs_Returns_False(string email)
+    {
+        Assert.False(Helpers.IsValidEmail(email));
+    }
+
     [Fact]
     public void Normal_email_is_valid()
     {
         Assert.True(Helpers.IsValidEmail("anna@example.test"));
     }
-
-    [Fact]
-    public void Email_with_only_at_sign_is_not_accepted()
-    {
-        Assert.False(Helpers.IsValidEmail("@"));
-    }
-
-    [Fact]
-    public void Email_without_domain_is_invalid()
-    {
-        Assert.False(Helpers.IsValidEmail("anna@"));
-    }
 }
 
-public class CrmServiceTests
+public class ServicesTests
 {
     private readonly ICustomerService _customerService = new CustomerService();
     private readonly INoteService _noteService = new NoteService();
     private readonly ICrmService _crmService = new CrmService();
 
-    public CrmServiceTests()
+    public ServicesTests()
     {
         Store.Customers = new List<ICustomer>
         {
