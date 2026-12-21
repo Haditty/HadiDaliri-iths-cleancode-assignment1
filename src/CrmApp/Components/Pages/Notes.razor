@@ -1,4 +1,8 @@
 @page "/notes"
+@using CrmApp.Core.Interfaces
+@using CrmApp.Core.Services
+@using CrmApp.Data.Models
+@using CrmApp.Data.Storage
 @rendermode InteractiveServer
 
 <PageTitle>Anteckningar</PageTitle>
@@ -10,7 +14,7 @@
     @foreach (var n in notes)
     {
         <tr>
-            <td>@(Store.Customers.FirstOrDefault(c => c.Id == n.CustomerId).Name)</td>
+            <td>@(Store.Customers.FirstOrDefault(c => c.Id == n.CustomerId)?.Name ?? string.Empty)</td>
             <td>@n.Text</td>
             <td>@n.Due.ToString("yyyy-MM-dd")</td>
             <td>@(n.Due < DateTime.Now && !n.Done ? "FÖRSENAD" : "ok")</td>
@@ -22,7 +26,7 @@
 <h2>Ny anteckning</h2>
 <div>
     <select @bind="customerId">
-        @foreach (var c in svc.GetAll())
+        @foreach (var c in _customerService.GetAll())
         {
             <option value="@c.Id">@c.Name</option>
         }
@@ -33,7 +37,8 @@
 </div>
 
 @code {
-    private ICrmService svc = new CrmService();
+    private readonly INoteService _noteService = new NoteService();
+    private readonly ICustomerService _customerService = new CustomerService();
     private List<Note> notes = new();
     private int customerId = 1;
     private string text = "";
@@ -41,19 +46,19 @@
 
     protected override void OnInitialized()
     {
-        notes = svc.GetNotes();
+        notes = _noteService.GetAll();
     }
 
     private void Add()
     {
-        svc.AddNote(new Note { CustomerId = customerId, Text = text, Due = due });
+        _noteService.Add(customerId, due, text);
         text = "";
-        notes = svc.GetNotes();
+        notes = _noteService.GetAll();
     }
 
     private void Remove(int id)
     {
-        svc.DeleteNote(id);
-        notes = svc.GetNotes();
+        _noteService.Delete(id);
+        notes = _noteService.GetAll();
     }
 }
